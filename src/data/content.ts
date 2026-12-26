@@ -1,3 +1,4 @@
+import { companyUrl } from "@/data/company";
 import { createServerFn } from "@tanstack/react-start";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
@@ -9,6 +10,7 @@ import { triggerSync } from "./sync";
 
 const experienceEntry = z.object({
   company: z.string().min(1),
+  website: companyUrl.optional(),
   role: z.string().min(1),
   period: z.string().min(1),
   place: z.string().min(1),
@@ -84,7 +86,7 @@ export const getGitHubContributions = createServerFn({ method: "GET" })
     const year = new Date(now).getUTCFullYear();
     const cached =
       contributions?.username === username && contributions.year === year ? contributions : null;
-    if (cached && now - cached.fetched < 3600000) return cached;
+    if (cached && now - cached.fetched < 300000) return cached;
     try {
       const response = await fetch(
         `https://github-contributions-api.jogruber.de/v4/${username}?y=${year}`,
@@ -121,29 +123,44 @@ export const getLatestCommit = createServerFn({ method: "GET" })
       signal: AbortSignal.timeout(4500),
     };
     try {
-      const response = await fetch(
-        `https://api.github.com/users/${username}/events/public?per_page=100`,
-        options,
-      );
-      if (!response.ok) return cached?.push ?? null;
-      const events: Array<{
+      // GitHub's public user feed can lag behind repository activity.
+      const [events, activity] = await Promise.all([
+        fetch(`https://api.github.com/users/${username}/events/public?per_page=100`, options)
+          .then((res) => (res.ok ? res.json() : null))
+          .catch(() => null),
+        username === "amanjha-swe"
+          ? fetch(
+              `https://api.github.com/repos/${username}/MyPortfolio/activity?activity_type=push&actor=${username}&per_page=1`,
+              options,
+            )
+              .then((res) => (res.ok ? res.json() : null))
+              .catch(() => null)
+          : null,
+      ]);
+      type Event = {
         type: string;
         repo: { name: string };
         created_at: string;
         payload?: { head?: string; ref?: string };
-      }> = await response.json();
-      const event = events.find(
-        (e) =>
+      };
+      const event: Event | undefined = events?.find(
+        (e: Event) =>
           e.type === "PushEvent" && e.payload?.head && Number.isFinite(Date.parse(e.created_at)),
       );
-      if (!event) {
-        latest = { username, push: null, fetched: now };
-        return null;
-      }
-      const repoName = event.repo.name;
-      const sha = event.payload?.head;
+      const repoPush = activity?.[0];
+      const useRepo =
+        repoPush?.after &&
+        Number.isFinite(Date.parse(repoPush.timestamp)) &&
+        (!event || Date.parse(repoPush.timestamp) > Date.parse(event.created_at));
+      if (!useRepo && !event) return cached?.push ?? null;
+      const repoName = useRepo ? "amanjha-swe/MyPortfolio" : event?.repo.name;
+      const sha = useRepo ? repoPush.after : event?.payload?.head;
+      const date = useRepo ? repoPush.timestamp : event?.created_at;
+      const ref = useRepo ? repoPush.ref : event?.payload?.ref;
+      if (!repoName || !sha || !date) return null;
+      if (cached?.push && Date.parse(cached.push.date) > Date.parse(date)) return cached.push;
       const url = `https://github.com/${repoName}/commit/${sha}`;
-      let message = `Pushed to ${event.payload?.ref?.replace(/^refs\/heads\//, "") || repoName}`;
+      let message = `Pushed to ${ref?.replace(/^refs\/heads\//, "") || repoName}`;
       if (cached?.push?.url === url && cached.push.message !== message) {
         message = cached.push.message;
       } else {
@@ -158,7 +175,7 @@ export const getLatestCommit = createServerFn({ method: "GET" })
           // The event still gives us a valid branch, commit link and push time.
         }
       }
-      const push = { repoName, message, url, date: event.created_at };
+      const push = { repoName, message, url, date };
       latest = { username, push, fetched: now };
       return push;
     } catch {

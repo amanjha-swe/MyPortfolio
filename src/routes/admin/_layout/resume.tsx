@@ -1,3 +1,4 @@
+import { companyUrl } from "@/data/company";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -29,6 +30,7 @@ const resumeFormSchema = z.object({
   experience: z.array(
     z.object({
       company: z.string().min(1, "Required"),
+      website: companyUrl.or(z.literal("")),
       role: z.string().min(1, "Required"),
       period: z.string().min(1, "Required"),
       place: z.string().min(1, "Required"),
@@ -79,6 +81,7 @@ function toFormValues(content: SiteContent): ResumeFormValues {
     resumeDriveFileId: content.resumeDriveFileId,
     experience: content.experience.map((x: ExperienceEntry) => ({
       company: x.company,
+      website: x.website ?? "",
       role: x.role,
       period: x.period,
       place: x.place,
@@ -105,6 +108,7 @@ function toPayload(values: ResumeFormValues) {
     resumeDriveFileId: values.resumeDriveFileId,
     experience: values.experience.map((x) => ({
       company: x.company,
+      website: x.website || undefined,
       role: x.role,
       period: x.period,
       place: x.place,
@@ -187,6 +191,7 @@ function ResumeForm({ content }: { content: SiteContent }) {
               onClick={() =>
                 experienceArray.append({
                   company: "",
+                  website: "",
                   role: "",
                   period: "",
                   place: "",
@@ -222,6 +227,19 @@ function ResumeForm({ content }: { content: SiteContent }) {
                       <FormLabel>Company</FormLabel>
                       <FormControl>
                         <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name={`experience.${index}.website`}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Company website (optional)</FormLabel>
+                      <FormControl>
+                        <Input type="url" placeholder="https://example.com" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

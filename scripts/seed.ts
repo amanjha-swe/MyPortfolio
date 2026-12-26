@@ -50,6 +50,7 @@ async function seedSiteContent() {
     experience: [
       {
         company: "QuickServe",
+        website: "https://quick-serve.nl/",
         role: "Senior Software Engineer",
         period: "Mar 2026 — Present",
         place: "Remote",
@@ -65,6 +66,7 @@ async function seedSiteContent() {
       },
       {
         company: "Mercor",
+        website: "https://www.mercor.com/",
         role: "Software Engineering Expert · Contract",
         period: "Jan 2026 — Mar 2026",
         place: "Remote",
@@ -77,6 +79,7 @@ async function seedSiteContent() {
       },
       {
         company: "Wipro",
+        website: "https://www.wipro.com/",
         role: "Project Engineer → Consultant → Senior Consultant",
         period: "May 2021 — Jul 2025",
         place: "India",

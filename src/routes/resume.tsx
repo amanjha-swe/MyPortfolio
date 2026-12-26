@@ -1,3 +1,4 @@
+import { CompanyName } from "@/components/CompanyName";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -131,7 +132,7 @@ function ResumePage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-[1.02rem] font-semibold tracking-[-0.02em] text-fg-strong">
-                        {x.company}
+                        <CompanyName company={x.company} website={x.website} />
                       </span>
                       {x.current && <WorkingBadge />}
                     </div>

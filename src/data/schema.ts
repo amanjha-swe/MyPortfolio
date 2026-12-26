@@ -32,6 +32,7 @@ export const projects = pgTable("projects", {
 
 export type ExperienceEntry = {
   company: string;
+  website?: string;
   role: string;
   period: string;
   place: string;
