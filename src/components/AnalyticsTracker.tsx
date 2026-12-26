@@ -82,7 +82,7 @@ export function AnalyticsTracker() {
           eventKey = "click:email";
         } else if (href.includes("linkedin.com")) {
           eventKey = "click:linkedin";
-        } else if (href.includes("github.com/ajha19")) {
+        } else if (href.includes("github.com/amanjha-swe")) {
           eventKey = "click:github";
         } else if (href.includes("calendly.com") || href.includes("calendar.app.google")) {
           eventKey = "click:calendly";

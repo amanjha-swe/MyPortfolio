@@ -120,9 +120,9 @@ async function seedSiteContent() {
       },
     ],
     linkedinUrl: "https://www.linkedin.com/in/aman-jha-3103a9185/",
-    githubUrl: "https://github.com/ajha19",
+    githubUrl: "https://github.com/amanjha-swe",
     email: "mailto:jhaaman810@gmail.com",
-    githubChartUsername: "ajha19",
+    githubChartUsername: "amanjha-swe",
     calendlyUrl: "https://calendar.app.google/A51hb6jJtRQT3jyH7",
     resumeDriveFileId: "16wF6vNv9FlKwAQ_lXWFTZPXqW8Fq_huA",
   });

@@ -6,7 +6,7 @@ type Msg = { role: "bot" | "user"; text: ReactNode };
 const LINKEDIN_URL = "https://www.linkedin.com/in/aman-jha-3103a9185/";
 const EMAIL_URL = "mailto:jhaaman810@gmail.com";
 const CALENDLY_URL = "https://calendar.app.google/A51hb6jJtRQT3jyH7";
-const GITHUB_URL = "https://github.com/ajha19";
+const GITHUB_URL = "https://github.com/amanjha-swe";
 
 const linkClass = "underline underline-offset-2 decoration-current/60 hover:decoration-current";
 

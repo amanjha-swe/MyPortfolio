@@ -116,9 +116,9 @@ I'm always open to discussing new projects, creative ideas, or opportunities to 
 
 - **Email**: [jhaaman810@gmail.com](mailto:jhaaman810@gmail.com)
 - **LinkedIn**: [Aman Jha](https://www.linkedin.com/in/aman-jha-3103a9185/)
-- **GitHub**: [ajha19](https://github.com/ajha19)
+- **GitHub**: [amanjha-swe](https://github.com/amanjha-swe)
 - **Portfolio**: [Aman Jha](https://aman-jha-portfolio.netlify.app/)
 
 ---
 
-Made with ❤️ and &lt;/&gt; by **[Aman Jha](https://github.com/ajha19)**
+Made with ❤️ and &lt;/&gt; by **[Aman Jha](https://github.com/amanjha-swe)**

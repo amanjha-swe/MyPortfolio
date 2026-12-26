@@ -23,11 +23,11 @@ import { getSiteContent, getGitHubContributions, getLatestCommit } from "@/data/
 export const Route = createFileRoute("/")({
   loader: async () => {
     const [projects, content] = await Promise.all([getProjects(), getSiteContent()]);
-    const username = content.githubChartUsername || "ajha19";
+    const username = content.githubChartUsername || "amanjha-swe";
     const [githubContributions, githubLatestCommit] = await Promise.all([
       getGitHubContributions({ data: username }).catch((err) => {
         console.error(err);
-        return 643;
+        return null;
       }),
       getLatestCommit({ data: username }).catch((err) => {
         console.error(err);
@@ -320,16 +320,21 @@ function Portfolio() {
         <Section id="github" eyebrow="Activity" title="On GitHub">
           <Card>
             <p className="mb-4 text-[0.95rem] text-muted [&_b]:font-semibold [&_b]:text-fg-strong">
-              In <b>2026</b>, I've made <b>{githubContributions} contributions</b> so far on GitHub.
-              I'm shipping consistently across client work, side projects and open-source
-              explorations — tracking every commit.
+              {githubContributions ? (
+                <>
+                  In <b>{githubContributions.year}</b>, I've made{" "}
+                  <b>{githubContributions.count} contributions</b> on GitHub.
+                </>
+              ) : (
+                <a href={content.githubUrl}>View my public work on GitHub</a>
+              )}
             </p>
             {githubLatestCommit && (
               <div className="mb-4 rounded-[10px] border border-border bg-pill/20 p-3.5 flex items-start gap-3">
                 <div className="h-2 w-2 rounded-full bg-emerald-500 mt-1.5 shrink-0 animate-pulse" />
                 <div className="min-w-0 flex-1">
                   <span className="font-mono text-[0.66rem] uppercase tracking-wider text-muted block mb-1">
-                    Latest Push Activity
+                    Latest Public Push
                   </span>
                   <a
                     href={githubLatestCommit.url}
@@ -344,7 +349,10 @@ function Portfolio() {
                     <span className="text-fg-medium truncate">{githubLatestCommit.repoName}</span>
                     <span>•</span>
                     <span className="text-faint">
-                      {new Date(githubLatestCommit.date).toLocaleDateString(undefined, {
+                      {new Date(githubLatestCommit.date).toLocaleString("en-IN", {
+                        timeZone: "Asia/Kolkata",
+                        timeZoneName: "short",
+                        year: "numeric",
                         month: "short",
                         day: "numeric",
                         hour: "2-digit",

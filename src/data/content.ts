@@ -74,102 +74,94 @@ export const updateSiteContent = createServerFn({ method: "POST" })
     return updated;
   });
 
-let cachedContributions: number | null = null;
-let lastFetchTime = 0;
-const CACHE_TTL = 3600 * 1000; // 1 hour
+const githubUsername = z.string().regex(/^[a-zA-Z0-9-]{1,39}$/);
+let contributions: { username: string; year: number; count: number; fetched: number } | undefined;
 
 export const getGitHubContributions = createServerFn({ method: "GET" })
-  .validator(z.string())
+  .validator(githubUsername)
   .handler(async ({ data: username }) => {
     const now = Date.now();
-    if (cachedContributions !== null && now - lastFetchTime < CACHE_TTL) {
-      return cachedContributions;
-    }
-
+    const year = new Date(now).getUTCFullYear();
+    const cached =
+      contributions?.username === username && contributions.year === year ? contributions : null;
+    if (cached && now - cached.fetched < 3600000) return cached;
     try {
-      const response = await fetch(`https://github-contributions-api.jogruber.de/v4/${username}`);
-      if (!response.ok) {
-        throw new Error(`GitHub contributions API returned code ${response.status}`);
-      }
-      const result = (await response.json()) as { total?: Record<string, number> };
-      const count = result.total?.["2026"] ?? result.total?.["2025"] ?? 0;
-
-      cachedContributions = count;
-      lastFetchTime = now;
-      return count;
-    } catch (e) {
-      console.error("Error fetching GitHub contributions from jogruber API:", e);
-      if (cachedContributions !== null) {
-        return cachedContributions;
-      }
-      return 643; // Static fallback representative of Aman Jha's activity
+      const response = await fetch(
+        `https://github-contributions-api.jogruber.de/v4/${username}?y=${year}`,
+        { signal: AbortSignal.timeout(4000) },
+      );
+      if (!response.ok) return cached;
+      const count = (await response.json()).total?.[year];
+      if (typeof count !== "number") return cached;
+      contributions = { username, year, count, fetched: now };
+      return contributions;
+    } catch {
+      return cached;
     }
   });
 
-export interface GitHubCommit {
+interface GitHubPush {
   repoName: string;
   message: string;
   url: string;
   date: string;
 }
 
-let cachedCommit: GitHubCommit | null = null;
-let lastCommitFetchTime = 0;
-const COMMIT_CACHE_TTL = 120 * 1000; // 2 minutes
+let latest: { username: string; push: GitHubPush | null; fetched: number } | undefined;
 
 export const getLatestCommit = createServerFn({ method: "GET" })
-  .validator(z.string())
+  .validator(githubUsername)
   .handler(async ({ data: username }) => {
     const now = Date.now();
-    if (cachedCommit !== null && now - lastCommitFetchTime < COMMIT_CACHE_TTL) {
-      return cachedCommit;
-    }
+    const cached = latest?.username === username ? latest : null;
+    if (cached && now - cached.fetched < 120000) return cached.push;
 
+    const options = {
+      headers: { "User-Agent": "MyPortfolio-App" },
+      signal: AbortSignal.timeout(4500),
+    };
     try {
-      const response = await fetch(`https://api.github.com/users/${username}/events`, {
-        headers: {
-          "User-Agent": "MyPortfolio-App",
-        },
-      });
-      if (!response.ok) {
-        throw new Error(`GitHub events API returned status ${response.status}`);
-      }
-      interface GitHubEvent {
+      const response = await fetch(
+        `https://api.github.com/users/${username}/events/public?per_page=100`,
+        options,
+      );
+      if (!response.ok) return cached?.push ?? null;
+      const events: Array<{
         type: string;
         repo: { name: string };
         created_at: string;
-        payload?: {
-          commits?: {
-            sha: string;
-            message: string;
-          }[];
-        };
+        payload?: { head?: string; ref?: string };
+      }> = await response.json();
+      const event = events.find(
+        (e) =>
+          e.type === "PushEvent" && e.payload?.head && Number.isFinite(Date.parse(e.created_at)),
+      );
+      if (!event) {
+        latest = { username, push: null, fetched: now };
+        return null;
       }
-      const events = (await response.json()) as GitHubEvent[];
-      const pushEvent = events.find((e) => e.type === "PushEvent");
-      if (pushEvent && pushEvent.payload?.commits && pushEvent.payload.commits.length > 0) {
-        const commit = pushEvent.payload.commits[0];
-        const result: GitHubCommit = {
-          repoName: pushEvent.repo.name,
-          message: commit.message,
-          url: `https://github.com/${pushEvent.repo.name}/commit/${commit.sha}`,
-          date: pushEvent.created_at,
-        };
-        cachedCommit = result;
-        lastCommitFetchTime = now;
-        return result;
+      const repoName = event.repo.name;
+      const sha = event.payload?.head;
+      const url = `https://github.com/${repoName}/commit/${sha}`;
+      let message = `Pushed to ${event.payload?.ref?.replace(/^refs\/heads\//, "") || repoName}`;
+      if (cached?.push?.url === url && cached.push.message !== message) {
+        message = cached.push.message;
+      } else {
+        // Public push events include the head SHA but may omit the commit message.
+        try {
+          const commit = await fetch(
+            `https://api.github.com/repos/${repoName}/commits/${sha}`,
+            options,
+          );
+          if (commit.ok) message = (await commit.json()).commit?.message?.split("\n")[0] || message;
+        } catch {
+          // The event still gives us a valid branch, commit link and push time.
+        }
       }
-    } catch (e) {
-      console.error("Error fetching latest dynamic commit event:", e);
+      const push = { repoName, message, url, date: event.created_at };
+      latest = { username, push, fetched: now };
+      return push;
+    } catch {
+      return cached?.push ?? null;
     }
-
-    if (cachedCommit !== null) {
-      return cachedCommit;
-    }
-    return {
-      repoName: "ajha19/MyPortfolio",
-      message: "feat: add Resume link to main homepage header navbar",
-      url: "https://github.com/ajha19/MyPortfolio/commit/69c528b",
-      date: new Date().toISOString(),
-    };
   });
