@@ -1,3 +1,4 @@
+import { resumeDriveInput } from "@/data/resumeDrive";
 import { companyUrl } from "@/data/company";
 import { createServerFn } from "@tanstack/react-start";
 import { eq } from "drizzle-orm";
@@ -45,7 +46,7 @@ const siteContentInput = z.object({
   email: z.string().min(1).optional(),
   githubChartUsername: z.string().min(1).optional(),
   calendlyUrl: z.string().url().optional(),
-  resumeDriveFileId: z.string().min(1).optional(),
+  resumeDriveFileId: resumeDriveInput.optional(),
 });
 
 export const getSiteContent = createServerFn({ method: "GET" }).handler(async () => {

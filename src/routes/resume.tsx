@@ -1,3 +1,4 @@
+import { resumeLinks } from "@/data/resumeDrive";
 import { CompanyName } from "@/components/CompanyName";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
@@ -35,9 +36,7 @@ export const Route = createFileRoute("/resume")({
 function ResumePage() {
   useReveal();
   const content = Route.useLoaderData();
-  const resumePdfUrl = `https://drive.google.com/file/d/${content.resumeDriveFileId}/view`;
-  const resumePdfPreviewUrl = `https://drive.google.com/file/d/${content.resumeDriveFileId}/preview`;
-  const resumePdfDownloadUrl = `https://drive.google.com/uc?export=download&id=${content.resumeDriveFileId}`;
+  const links = resumeLinks(content.resumeDriveFileId);
   return (
     <>
       <Oneko />
@@ -74,28 +73,32 @@ function ResumePage() {
             <p className="mt-1 text-fg">{content.heroTagline}</p>
             <p className="mt-2 max-w-130 text-[0.92rem] text-muted">{content.heroBio}</p>
           </div>
-          <div className="flex flex-wrap gap-2.5">
-            <a
-              href={resumePdfDownloadUrl}
-              target="_blank"
-              rel="noopener"
-              className="inline-flex items-center gap-2 rounded-[10px] bg-fg-strong px-4.25 py-2.5 text-[0.9rem] font-medium text-bg transition hover:-translate-y-px hover:opacity-90"
-            >
-              <Download className="h-4 w-4" />
-              Download
-            </a>
-          </div>
+          {links && (
+            <div className="flex flex-wrap gap-2.5">
+              <a
+                href={links.download}
+                target="_blank"
+                rel="noopener"
+                className="inline-flex items-center gap-2 rounded-[10px] bg-fg-strong px-4.25 py-2.5 text-[0.9rem] font-medium text-bg transition hover:-translate-y-px hover:opacity-90"
+              >
+                <Download className="h-4 w-4" />
+                Download
+              </a>
+            </div>
+          )}
         </header>
 
         {/* Embedded PDF preview */}
-        <div className="reveal mb-8 overflow-hidden rounded-[14px] border border-border bg-card">
-          <iframe
-            src={resumePdfPreviewUrl}
-            title={`${content.heroName} — Resume PDF`}
-            className="h-205 w-full"
-            allow="autoplay"
-          />
-        </div>
+        {links && (
+          <div className="reveal mb-8 overflow-hidden rounded-[14px] border border-border bg-card">
+            <iframe
+              src={links.preview}
+              title={`${content.heroName} — Resume PDF`}
+              className="h-205 w-full"
+              allow="autoplay"
+            />
+          </div>
+        )}
 
         {/* Contact row */}
         <div className="reveal mb-8 flex flex-wrap gap-2">

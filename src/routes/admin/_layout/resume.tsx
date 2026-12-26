@@ -1,3 +1,4 @@
+import { resumeDriveInput } from "@/data/resumeDrive";
 import { companyUrl } from "@/data/company";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createFileRoute } from "@tanstack/react-router";
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/admin/_layout/resume")({
 });
 
 const resumeFormSchema = z.object({
-  resumeDriveFileId: z.string().min(1, "Required"),
+  resumeDriveFileId: resumeDriveInput,
   experience: z.array(
     z.object({
       company: z.string().min(1, "Required"),
@@ -171,10 +172,14 @@ function ResumeForm({ content }: { content: SiteContent }) {
             name="resumeDriveFileId"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Resume Google Drive file ID</FormLabel>
+                <FormLabel>Resume Google Drive link or file ID</FormLabel>
                 <FormControl>
-                  <Input {...field} />
+                  <Input placeholder="https://drive.google.com/file/d/…/view" {...field} />
                 </FormControl>
+                <p className="text-sm text-muted">
+                  Paste the PDF sharing link. Set Google Drive access to “Anyone with the link” so
+                  visitors can view it.
+                </p>
                 <FormMessage />
               </FormItem>
             )}
