@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { CompanyName } from "@/components/CompanyName";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
@@ -46,7 +47,20 @@ export const Route = createFileRoute("/")({
 
 function Portfolio() {
   useReveal();
-  const { projects, content, githubContributions, githubLatestCommit } = Route.useLoaderData();
+  const {
+    projects,
+    content,
+    githubContributions: initialCount,
+    githubLatestCommit,
+  } = Route.useLoaderData();
+  const username = content.githubChartUsername || "amanjha-swe";
+  const { data: githubContributions } = useQuery({
+    queryKey: ["github-contributions", username],
+    initialData: initialCount,
+    queryFn: () => getGitHubContributions({ data: username }),
+    staleTime: 60000,
+    refetchInterval: 60000,
+  });
   const [scrolled, setScrolled] = useState(false);
   const [isTouch, setIsTouch] = useState(false);
 

@@ -1,3 +1,4 @@
+import { contributionCount } from "./contributionCount";
 import { resumeDriveInput } from "@/data/resumeDrive";
 import { companyUrl } from "@/data/company";
 import { createServerFn } from "@tanstack/react-start";
@@ -87,19 +88,23 @@ export const getGitHubContributions = createServerFn({ method: "GET" })
     const year = new Date(now).getUTCFullYear();
     const cached =
       contributions?.username === username && contributions.year === year ? contributions : null;
-    if (cached && now - cached.fetched < 300000) return cached;
+    if (cached && now - cached.fetched < 60000) return cached;
+    const fallback = cached && now - cached.fetched < 600000 ? cached : null;
     try {
       const response = await fetch(
-        `https://github-contributions-api.jogruber.de/v4/${username}?y=${year}`,
-        { signal: AbortSignal.timeout(4000) },
+        `https://github.com/users/${username}/contributions?from=${year}-01-01&to=${year}-12-31`,
+        {
+          headers: { "Accept-Language": "en", "User-Agent": "MyPortfolio-App" },
+          signal: AbortSignal.timeout(4000),
+        },
       );
-      if (!response.ok) return cached;
-      const count = (await response.json()).total?.[year];
-      if (typeof count !== "number") return cached;
+      if (!response.ok) return fallback;
+      const count = contributionCount(await response.text(), year);
+      if (count === null) return fallback;
       contributions = { username, year, count, fetched: now };
       return contributions;
     } catch {
-      return cached;
+      return fallback;
     }
   });
 
