@@ -101,3 +101,13 @@ export type AnalyticsSession = typeof analyticsSessions.$inferSelect;
 export type NewAnalyticsSession = typeof analyticsSessions.$inferInsert;
 export type AnalyticsEvent = typeof analyticsEvents.$inferSelect;
 export type NewAnalyticsEvent = typeof analyticsEvents.$inferInsert;
+
+export const milestoneStories = pgTable("milestone_stories", {
+  id: integer("id").primaryKey(),
+  entries: jsonb("entries").$type<import("./milestoneModel").Story[]>().notNull(),
+});
+
+export const milestoneMedia = pgTable("milestone_media", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  webp: text("webp").notNull(),
+});

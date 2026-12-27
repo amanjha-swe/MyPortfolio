@@ -1,3 +1,4 @@
+import { MilestoneEditor } from "@/components/MilestoneEditor";
 import { resumeDriveInput } from "@/data/resumeDrive";
 import { companyUrl } from "@/data/company";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -136,7 +137,12 @@ function AdminResumePage() {
 
   if (isLoading || !content) return <p className="text-sm text-muted">Loading…</p>;
 
-  return <ResumeForm content={content} />;
+  return (
+    <>
+      <MilestoneEditor />
+      <ResumeForm content={content} />
+    </>
+  );
 }
 
 function ResumeForm({ content }: { content: SiteContent }) {

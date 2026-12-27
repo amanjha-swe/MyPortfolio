@@ -1,3 +1,5 @@
+import { Milestones } from "@/components/Milestones";
+import { getStories } from "@/data/milestones";
 import { resumeLinks } from "@/data/resumeDrive";
 import { CompanyName } from "@/components/CompanyName";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -29,13 +31,13 @@ export const Route = createFileRoute("/resume")({
       { property: "og:description", content: "Resume and CV of Aman Jha — Full Stack Developer." },
     ],
   }),
-  loader: () => getSiteContent(),
+  loader: () => Promise.all([getSiteContent(), getStories()]),
   component: ResumePage,
 });
 
 function ResumePage() {
   useReveal();
-  const content = Route.useLoaderData();
+  const [content, stories] = Route.useLoaderData();
   const links = resumeLinks(content.resumeDriveFileId);
   return (
     <>
@@ -161,6 +163,8 @@ function ResumePage() {
             ))}
           </div>
         </ResumeSection>
+
+        <Milestones items={stories} />
 
         {/* Education */}
         <ResumeSection title="Education">

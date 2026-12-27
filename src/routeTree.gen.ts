@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as ResumeRouteImport } from './routes/resume'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as MilestoneMediaIdRouteImport } from './routes/milestone-media.$id'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
 import { Route as AdminLayoutRouteImport } from './routes/admin/_layout'
 import { Route as AdminLayoutIndexRouteImport } from './routes/admin/_layout/index'
@@ -32,6 +33,11 @@ const ProjectsRoute = ProjectsRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MilestoneMediaIdRoute = MilestoneMediaIdRouteImport.update({
+  id: '/milestone-media/$id',
+  path: '/milestone-media/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminLoginRoute = AdminLoginRouteImport.update({
@@ -71,6 +77,7 @@ export interface FileRoutesByFullPath {
   '/resume': typeof ResumeRoute
   '/admin': typeof AdminLayoutRouteWithChildren
   '/admin/login': typeof AdminLoginRoute
+  '/milestone-media/$id': typeof MilestoneMediaIdRoute
   '/admin/content': typeof AdminLayoutContentRoute
   '/admin/projects': typeof AdminLayoutProjectsRoute
   '/admin/resume': typeof AdminLayoutResumeRoute
@@ -81,6 +88,7 @@ export interface FileRoutesByTo {
   '/projects': typeof ProjectsRoute
   '/resume': typeof ResumeRoute
   '/admin/login': typeof AdminLoginRoute
+  '/milestone-media/$id': typeof MilestoneMediaIdRoute
   '/admin/content': typeof AdminLayoutContentRoute
   '/admin/projects': typeof AdminLayoutProjectsRoute
   '/admin/resume': typeof AdminLayoutResumeRoute
@@ -93,6 +101,7 @@ export interface FileRoutesById {
   '/resume': typeof ResumeRoute
   '/admin/_layout': typeof AdminLayoutRouteWithChildren
   '/admin/login': typeof AdminLoginRoute
+  '/milestone-media/$id': typeof MilestoneMediaIdRoute
   '/admin/_layout/content': typeof AdminLayoutContentRoute
   '/admin/_layout/projects': typeof AdminLayoutProjectsRoute
   '/admin/_layout/resume': typeof AdminLayoutResumeRoute
@@ -106,6 +115,7 @@ export interface FileRouteTypes {
     | '/resume'
     | '/admin'
     | '/admin/login'
+    | '/milestone-media/$id'
     | '/admin/content'
     | '/admin/projects'
     | '/admin/resume'
@@ -116,6 +126,7 @@ export interface FileRouteTypes {
     | '/projects'
     | '/resume'
     | '/admin/login'
+    | '/milestone-media/$id'
     | '/admin/content'
     | '/admin/projects'
     | '/admin/resume'
@@ -127,6 +138,7 @@ export interface FileRouteTypes {
     | '/resume'
     | '/admin/_layout'
     | '/admin/login'
+    | '/milestone-media/$id'
     | '/admin/_layout/content'
     | '/admin/_layout/projects'
     | '/admin/_layout/resume'
@@ -139,6 +151,7 @@ export interface RootRouteChildren {
   ResumeRoute: typeof ResumeRoute
   AdminLayoutRoute: typeof AdminLayoutRouteWithChildren
   AdminLoginRoute: typeof AdminLoginRoute
+  MilestoneMediaIdRoute: typeof MilestoneMediaIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -162,6 +175,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/milestone-media/$id': {
+      id: '/milestone-media/$id'
+      path: '/milestone-media/$id'
+      fullPath: '/milestone-media/$id'
+      preLoaderRoute: typeof MilestoneMediaIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/login': {
@@ -233,6 +253,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResumeRoute: ResumeRoute,
   AdminLayoutRoute: AdminLayoutRouteWithChildren,
   AdminLoginRoute: AdminLoginRoute,
+  MilestoneMediaIdRoute: MilestoneMediaIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
