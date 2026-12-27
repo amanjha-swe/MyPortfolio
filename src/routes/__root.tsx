@@ -114,12 +114,12 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en" data-theme="dark" suppressHydrationWarning>
       <head>
+        <HeadContent />
         <script
           dangerouslySetInnerHTML={{
             __html: `try{var t=localStorage.getItem('theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){}`,
           }}
         />
-        <HeadContent />
       </head>
       <body>
         {children}
