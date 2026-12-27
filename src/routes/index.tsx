@@ -74,7 +74,7 @@ function Portfolio() {
   return (
     <>
       <Oneko />
-      <ChatWidget />
+      <ChatWidget content={content} projects={projects} />
 
       {/* NAV */}
       <nav
@@ -85,7 +85,7 @@ function Portfolio() {
           backgroundColor: "color-mix(in srgb, var(--bg) 70%, transparent)",
         }}
       >
-        <div className="mx-auto flex max-w-160 items-center justify-between px-5.5 py-3.25">
+        <div className="mx-auto flex max-w-160 items-center justify-between px-3 sm:px-5.5 py-3.25">
           <a href="#top" className="text-[0.95rem] font-semibold tracking-tight text-fg-strong">
             {content.heroName}
           </a>
@@ -103,12 +103,18 @@ function Portfolio() {
                 {label}
               </a>
             ))}
-            <Link
-              to="/resume"
-              className="hidden rounded-lg px-2.75 py-1.5 text-sm text-muted transition hover:bg-pill hover:text-fg-strong sm:inline-block"
-            >
-              Resume
-            </Link>
+            {[
+              ["Resume", "/resume"],
+              ["Milestones", "/resume#milestones"],
+            ].map(([label, href]) => (
+              <a
+                key={href}
+                href={href}
+                className="rounded-lg px-1.5 py-2 text-xs text-muted transition hover:bg-pill hover:text-fg-strong sm:px-2.75 sm:text-sm"
+              >
+                {label}
+              </a>
+            ))}
             <div className="ml-1">
               <ThemeToggle />
             </div>
